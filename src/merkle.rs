@@ -1,5 +1,7 @@
 use crate::field::FE;
 
+pub type MerklePath = Vec<FE>;
+
 // TODO: use ACTUAL hash function later
 pub fn hash_two(left: FE, right: FE) -> FE {
     const LEFT_ELEM: u64 = 31u64;
@@ -63,10 +65,10 @@ impl MerkleTree {
     }
 
     // opening proof
-    pub fn gen_proof(&self, leaf_index: usize) -> Vec<FE> {
+    pub fn gen_proof(&self, leaf_index: usize) -> MerklePath {
         assert!(leaf_index < self.leaf_count);
 
-        let mut proof = Vec::new();
+        let mut proof = MerklePath::new();
 
         // leaf index
         let mut curr_idx = leaf_index + self.leaf_count - 1;

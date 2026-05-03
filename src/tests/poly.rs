@@ -43,3 +43,37 @@ fn poly_evaluationon_domain() {
     // p(1) = 1 + w
     assert_eq!(evals[1], FE(1) + w);
 }
+
+#[test]
+fn poly_latex_rendering() {
+    let poly = Poly::new(vec![FE::new(7), FE::new(1), FE::new(2), FE::new(5)]);
+    let latex = poly.to_latex();
+
+    println!("LaTeX: {}", latex);
+    // assert_eq!(latex, "5x^{3} + 2x^{2} + x + 7");
+
+    let constant_poly = Poly::new(vec![FE::new(42)]);
+    assert_eq!(constant_poly.to_latex(), "42");
+
+    let zero_poly = Poly::new(vec![FE::new(0)]);
+    assert_eq!(zero_poly.to_latex(), "0");
+}
+
+#[test]
+fn poly_folding_latex_rendering() {
+    // let poly = Poly::new(vec![FE::new(1); 8]);
+    let poly = Poly::new(vec![
+        FE::new(10),
+        FE::new(20),
+        FE::new(30),
+        FE::new(40),
+        FE::new(50),
+        FE::new(60),
+        FE::new(70),
+        FE::new(80),
+    ]);
+    println!("P^{{(0)}}(x) = {}", poly.to_latex());
+
+    let folded_poly = poly.fold(FE::new(2), 2);
+    println!("P^{{(1)}}(x) = {}", folded_poly.to_latex());
+}

@@ -9,7 +9,7 @@ fn merkle_tree() {
     let tree = MerkleTree::new(&leaves);
     let root = tree.root();
 
-    // cargo test -- --no-capture
+    // `--no-capture`
     tree.render();
 
     // 3. Verify
