@@ -86,3 +86,30 @@ impl Poly {
         Poly::new(next_coeffs)
     }
 }
+
+/// Lagrange Interpolation + Evlauation on interpolated polynomial
+pub fn lagrange_evaluate(xs: &[FE], ys: &[FE], eval_point: FE) -> FE {
+    let mut res = FE(0);
+
+    // length
+    let n = xs.len();
+
+    for i in 0..n {
+        let mut term = ys[i];
+
+        for j in 0..n {
+            if i != j {
+                // L_i(x) = \frac{num}{den}
+                let num = eval_point - xs[j];
+                let den = xs[i] - xs[j];
+
+                // f(x) = \sum_{i=1}^{n} y_i * L_i(x)
+                term = term * (num * den.inv());
+            }
+        }
+
+        res = res + term;
+    }
+
+    res
+}

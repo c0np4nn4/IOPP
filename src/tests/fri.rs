@@ -1,6 +1,6 @@
 use crate::{
     field::FE,
-    fri::{commit_phase, query_phase},
+    fri::{commit_phase, query_phase, verify_phase},
     fs::FS,
     poly::Poly,
 };
@@ -86,4 +86,41 @@ fn test_fri_query_phase() {
         assert_eq!(query.coset_values.len(), folding_factor);
         assert_eq!(query.coset_proofs.len(), folding_factor);
     }
+}
+
+#[test]
+fn test_fri_end_to_end() {
+    let initial_domain_size = 64;
+    let folding_factor = 4;
+
+    // ==========================================
+    // [Prover] Generate Proof
+    // ==========================================
+    let mut prover_fs = FS::new();
+
+    // polynomial
+    let coeffs: Vec<FE> = (1..=16).map(|i| FE::new(i)).collect();
+    let poly = Poly::new(coeffs);
+
+    // 1. Commit Phase
+    let commit_result = commit_phase(poly, initial_domain_size, folding_factor, &mut prover_fs);
+
+    // merkle_roots for Verifier
+    let commit_roots: Vec<FE> = commit_result.layers.iter().map(|l| l.tree.root()).collect();
+
+    // 2. Query Phase
+    let proof = query_phase(&commit_result, &mut prover_fs, folding_factor);
+
+    // ==========================================
+    // [Verifier] Verify Proof
+    // ==========================================
+    let is_valid = verify_phase(
+        &proof,
+        &commit_roots,
+        &commit_result.final_poly,
+        initial_domain_size,
+        folding_factor,
+    );
+
+    assert!(is_valid, "FRI End-to-End verification failed!");
 }
